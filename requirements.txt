@@ -15,7 +15,7 @@ pypdf==7.2.0
 python-dateutil==4.0.0
 scikit-learn==1.9.1
 scipy==1.18.1
--e git+ssh://git@github.com/artem-boyko/ai_text_guessing.git@ccb114e1c161f128e59f6b59d265ba88ceec25de#egg=text_validator&subdirectory=text_validator
+./text_validator
 threadpoolctl==3.8.0
 tzdata==2026.6
 Werkzeug==3.1.9
