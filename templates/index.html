@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI Text Guessing</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='index_style.css') }}">
+</head>
+<body>
+    <main class="card">
+        <header>
+            <h1>AI Text Guessing</h1>
+            <div class="languages" aria-label="UA / EN">
+                <button type="button" data-lang="uk" aria-pressed="true">UA</button>
+                <button type="button" data-lang="en" aria-pressed="false">EN</button>
+            </div>
+        </header>
+
+        <p class="subtitle" id="subtitle">
+            Введіть текст або виберіть файл, щоб перевірити, хто його написав
+        </p>
+
+        <form action="/" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="language" id="language" value="uk">
+
+            <label class="upload">
+                <input type="file" id="file" name="file" accept=".txt,.pdf">
+                <span class="upload-icon" aria-hidden="true">↑</span>
+                <span class="file-info">
+                    <strong id="file-name">Вибрати файл</strong>
+                    <small>TXT (UTF-8) · PDF</small>
+                </span>
+            </label>
+
+            <button type="button" class="remove" id="remove-file" hidden>
+                Прибрати файл
+            </button>
+
+            <textarea id="text" name="text" aria-label="Текст"
+                      placeholder="Введіть ваш текст..." required>{{ text | default('') }}</textarea>
+
+            <button type="submit" class="submit" id="analyze">
+                Перевірити текст
+            </button>
+        </form>
+
+        {% if prediction is defined and prediction %}
+            <section class="result">
+                <h2 id="result-title">Результат</h2>
+                <p>{{ prediction }}</p>
+            </section>
+        {% endif %}
+    </main>
+
+    <script>
+        const translations = {
+            uk: {
+                subtitle: "Введіть текст або виберіть файл, щоб перевірити, хто його написав",
+                choose: "Вибрати файл",
+                remove: "Прибрати файл",
+                placeholder: "Введіть ваш текст...",
+                text: "Текст",
+                analyze: "Перевірити текст",
+                result: "Результат"
+            },
+            en: {
+                subtitle: "Enter text or choose a file to check who wrote it.",
+                choose: "Choose a file",
+                remove: "Remove file",
+                placeholder: "Enter your text...",
+                text: "Text",
+                analyze: "Analyze text",
+                result: "Result"
+            }
+        };
+
+        const fileInput = document.getElementById("file");
+        const editor = document.getElementById("text");
+        const removeButton = document.getElementById("remove-file");
+        const languageInput = document.getElementById("language");
+        const languageButtons = document.querySelectorAll("[data-lang]");
+
+        function updateFile() {
+            const file = fileInput.files[0];
+            const t = translations[languageInput.value];
+
+            document.getElementById("file-name").textContent = file ? file.name : t.choose;
+            removeButton.hidden = !file;
+            editor.hidden = Boolean(file);
+            editor.disabled = Boolean(file);
+        }
+
+        function setLanguage(lang) {
+            const t = translations[lang];
+            document.documentElement.lang = lang;
+            languageInput.value = lang;
+
+            document.getElementById("subtitle").textContent = t.subtitle;
+            document.getElementById("analyze").textContent = t.analyze;
+            removeButton.textContent = t.remove;
+            editor.placeholder = t.placeholder;
+            editor.setAttribute("aria-label", t.text);
+
+            const resultTitle = document.getElementById("result-title");
+            if (resultTitle) resultTitle.textContent = t.result;
+
+            for (const button of languageButtons) {
+                button.setAttribute("aria-pressed", String(button.dataset.lang === lang));
+            }
+
+            updateFile();
+        }
+
+        for (const button of languageButtons) {
+            button.addEventListener("click", () => {
+                setLanguage(button.dataset.lang);
+                localStorage.setItem("language", button.dataset.lang);
+            });
+        }
+
+        fileInput.addEventListener("change", updateFile);
+        removeButton.addEventListener("click", () => {
+            fileInput.value = "";
+            updateFile();
+            editor.focus();
+        });
+
+        setLanguage(localStorage.getItem("language") === "en" ? "en" : "uk");
+    </script>
+</body>
+</html>
